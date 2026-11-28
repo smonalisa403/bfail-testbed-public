@@ -1,0 +1,33 @@
+# Exact versions of the RSU host (MacBook Air M2, Python 3.13.3) that produced the reported RSU-side
+# runs and every table/figure in results/summary (recorded in each run's meta.json, host.libraries).
+# The Raspberry Pi (OBU) versions differ; see requirements-pi.txt.
+# Install: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+#
+# runtime
+pycryptodome==4.5.0
+gmpy2==2.3.2
+PyYAML==6.0.3
+cryptography==50.0.2          # cross-check only (tests, E1 reference rows)
+py_arkworks_bls12381==0.5.0   # E1 Tbp row and E1b (optional import)
+# analysis
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+# dev
+pytest==9.2.0
+ruff==0.17.6
+# transitive (pip freeze of the same environment)
+cffi==2.1.1
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.68.0
+iniconfig==2.3.1
+kiwisolver==1.5.1
+packaging==26.3
+pillow==13.0.0
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+tzdata==2026.6

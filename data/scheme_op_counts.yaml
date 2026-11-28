@@ -1,0 +1,74 @@
+# Operation counts for re-pricing (analysis/reprice.py).
+#
+# Rules
+# - Counts of the compared schemes are copied by the AUTHOR from the paper (Table IV)
+#   or from each scheme's own paper; no script fills them in. Every value that has not
+#   been filled is the string "TODO"; reprice.py leaves that entity/phase unpriced and lists it.
+# - B-FAIL's counts are NOT taken from this file: reprice.py measures them by running one real
+#   handshake under bfail.instrument.counting() (the pure protocol functions, untouched).
+#   `paper_table_iv` below is only used to report where the instrumented counts differ from the
+#   paper's Table IV.
+# - A count block is a mapping {symbol: integer}. Symbols must appear under `primitive_costs`.
+# - Entities: vehicle (priced with the OBU host's medians, Raspberry Pi) and rsu (priced with the
+#   RSU host's medians, laptop). Phases: initial and failover. Nothing is averaged across schemes.
+
+# How each symbol is priced: the median of one E1 / E1b row on the entity's host.
+#   {experiment, primitive, param}: a raw row (experiment = primitives (E1) or primitives_cmp (E1b))
+#   {price_as: SYMBOL}: priced like another symbol (stated in every output)
+#   "TODO": no agreed definition yet; anything that uses it stays unpriced
+primitive_costs:
+  Th:         {experiment: primitives, primitive: Th, param: "32B"}        # SHA-256, 32 B (Table A row)
+  Tecm_fixed: {experiment: primitives, primitive: Tecm_fixed, param: ""}   # P-256 k*G (generator table, D8)
+  Tecm_var:   {experiment: primitives, primitive: Tecm_var, param: ""}     # P-256 k*P
+  # Other papers count "Tecm" without a fixed/variable-base split. Pricing it as k*P is the
+  # conservative generic cost; reprice.py also prices B-FAIL with every Tecm at this cost, so the
+  # comparison is like-for-like. Change only together with that reading of the cited counts.
+  Tecm:       {price_as: Tecm_var}
+  Teca:       {experiment: primitives, primitive: Teca, param: ""}         # P-256 P+Q
+  Tmm:        {experiment: primitives, primitive: Tmm, param: "gmpy2 256-bit"}
+  Tmadd:      {experiment: primitives, primitive: Tmadd, param: "gmpy2 256-bit"}
+  Tpd:        {experiment: primitives, primitive: Tpd, param: "SEC1 33B"}
+  Trng:       {experiment: primitives, primitive: Trng, param: "32B"}
+  Tsig_ecdsa_verify: {experiment: primitives, primitive: T_sig_ra, param: "ECDSA"}
+  # E1b (bench/primitives_cmp.py); unmeasured until an E1b run exists on both hosts
+  Tbp:        {experiment: primitives_cmp, primitive: Tbp, param: "BLS12-381"}
+  Tmtp:       {experiment: primitives_cmp, primitive: Tmtp, param: "BLS12-381 G1, SSWU_RO, 32B"}
+  Tsm_bls_g1: {experiment: primitives_cmp, primitive: Tsm_bls_g1, param: "BLS12-381 G1"}
+  Tpa_bls_g1: {experiment: primitives_cmp, primitive: Tpa_bls_g1, param: "BLS12-381 G1"}
+  Tsenc:      {experiment: primitives_cmp, primitive: Tsenc, param: "AES-128-GCM 128B"}
+  Tsdec:      {experiment: primitives_cmp, primitive: Tsdec, param: "AES-128-GCM 128B"}
+  Tmi:        {experiment: primitives_cmp, primitive: Tmi, param: "gmpy2 256-bit mod q"}
+  Tex:        "TODO"   # definition depends on the cited scheme (DECISIONS.md D7: ask first)
+  Tpk_enc:    "TODO"   # ECIES-P256 or RSA-OAEP, scheme-dependent (DECISIONS.md D7)
+
+schemes:
+  B-FAIL:
+    citation: "this paper"
+    counts: instrumented          # from bfail.instrument, see the header
+    paper_table_iv:               # TODO(author): B-FAIL's counts as printed in Table IV
+      vehicle:
+        initial: TODO
+        failover: TODO
+      rsu:
+        initial: TODO
+        failover: TODO
+
+  # TODO(author): one block per compared scheme, copied from Table IV. Template:
+  # "<scheme name> [ref]":
+  #   citation: "<reference>"
+  #   counts:
+  #     vehicle:
+  #       initial: {Th: <n>, Tecm: <n>, ...}
+  #       failover: {Th: <n>, ...}
+  #     rsu:
+  #       initial: {...}
+  #       failover: {...}
+  TODO-scheme-1:
+    citation: TODO
+    counts:
+      vehicle:
+        initial: TODO
+        failover: TODO
+      rsu:
+        initial: TODO
+        failover: TODO

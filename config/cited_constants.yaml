@@ -1,0 +1,9 @@
+# Values cited from the EXISTING paper (DECISIONS.md D5). The author fills in `value`; no script
+# ever writes these numbers. Any result derived from them is labelled "estimate" in every output.
+# Leave `value` empty to omit the "with ledger (estimate)" columns (analysis prints a warning).
+
+caliper_getvehicle_latency:
+  value:  8.79           # number, in `unit` below
+  unit: ms            # ms | s
+  statistic: "average latency"
+  citation: "This paper, Table VI (Hyperledger Caliper, GetVehicle, avg. latency at 5000 TPS)"

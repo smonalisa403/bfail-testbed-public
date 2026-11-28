@@ -1,0 +1,124 @@
+# Copy to config/testbed.yaml. Phase 1 (laptop only): leave all hosts as 127.0.0.1.
+# Phase 2 (real testbed, docs/PHASE2_RUNBOOK.md): set the Mac's IP in rsu_a.host, rsu_b.host and
+# rsu_host_agent.host, and the Pi's IP in rsu_host_agent.allow_from. The SAME file goes on both
+# hosts (the agent compares its SHA-256).
+
+option_b_comparison_primitives: false   # true = also benchmark Tbp, Tex, Tmi, Te/d, Tpk(enc)
+
+rsu_a:
+  id: "RSU-A"
+  host: 127.0.0.1
+  port: 9001
+rsu_b:
+  id: "RSU-B"
+  host: 127.0.0.1
+  port: 9002
+beacon:
+  mode: static          # static | udp
+  udp_port: 9100
+
+# D16: Phase 2 two-host control. The Mac runs `python bench/rsu_agent.py`; every split-mode
+# experiment on the Pi connects here to start/stop the RSU side. No SSH.
+rsu_host_agent:
+  host: 127.0.0.1       # Phase 2: the Mac's IP (same as rsu_a.host)
+  port: 9010
+  allow_from: []        # Phase 2: [<Pi IP>]; loopback is always allowed, nothing else is
+  sink_port: 9011       # E5 radio phase: discard sink on the Mac
+
+# D16: clock check on both hosts before every experiment; runs refuse to start if not synchronised.
+clock:
+  require_sync: true
+  ntp_server: pool.ntp.org   # the SAME server is queried on both hosts
+  max_offset_ms: 100         # |offset| to the NTP server, and Pi <-> Mac via the agent port
+  samples: 4
+  cache_s: 120              # a successful check is reused this long (avoids NTP bursts)
+
+# D15: background/load traffic (E3 background, E4c load, E4d background) runs several handshakes
+# per persistent TCP connection; measured handshakes always use a fresh connection.
+connections:
+  load_handshakes_per_connection: 100
+
+protocol:
+  delta_t_seconds: 2    # freshness window for T1/T2
+  verify_record_sig: false
+  replay_cache: false   # D1 replay cache on (T1, M_D) — testbed addition, default OFF
+
+failover:
+  hb_interval_ms: [50, 100, 200]
+  hb_miss_count: [2, 3]
+  trials_silent: 200    # per combination with detect_on_close: false (main scenario)
+  trials_close: 100     # per combination with detect_on_close: true (best case)
+  login_on_failover: false
+  # detect_on_close: false = silent failure (e.g. power loss; MAIN scenario, only missed heartbeats
+  # count); true = closed TCP connection also declares failure (best case). Both are swept.
+  detect_on_close: [false, true]
+  kill_delay_ms: [200, 1000]   # uniform random delay (heartbeating) before the CTRL_KILL is sent
+  detect_timeout_ms: 5000      # trial fails with DetectTimeout if no failure is declared
+  restart_delay_ms: 1000       # bench restarts killed RSU-A after this (> any t_total; avoids CPU
+                               # contention with the RSU-B handshake on the same host)
+  # D14: E3 runs every combination with RSU-B background load 0/s and rsu_b_warm_rate auth/s
+  # (other registered vehicles, Poisson, separate process). 200 is provisional: after Phase 2's E4d
+  # it becomes the lowest rate whose RSU step medians are within 10 % of E2 warm (recorded in D14).
+  rsu_b_warm_rate: 200
+  rsu_b_background_warmup_ms: 1000   # background runs this long before the first trial
+
+handshake:              # E2
+  # D14: untimed sleep before every handshake. 0 = warm (back to back), > 0 = cold (idle CPU).
+  gap_ms: [0, 500]
+  cold_handshakes: 1000   # total over all runs for each gap > 0 (warm uses bench.runs x iterations)
+
+load_latency:           # E4d: open-loop Poisson background load on RSU-A + a probe vehicle
+  rates: [0, 20, 50, 100, 200, 400, 800]   # offered background auth/s
+  probe_interval_ms: 200  # probe handshake every 200 ms (vehicle 0)
+  warmup_s: 3             # background runs this long before probes are recorded
+  duration_s: 30          # measured window per rate
+  load_processes: auto    # background processes per rate; auto = ceil(rate / 200)
+
+bench:
+  warmup: 100
+  iterations: 1000
+  runs: 5
+  hash_sizes: [32, 64, 128, 256]
+
+storm:                  # E4a; needs >= max(n_vehicles) registered: python -m net.ra_setup --k 500
+  n_vehicles: [1, 10, 50, 100, 200, 500]
+  trials: 10
+  load_processes: auto  # load-generator processes; auto = min(cores, N)
+  rsu_b_workers: 1
+  settle_ms: 300        # pause after RSU-A is gone, before the MSG1s are precomputed
+  release_ms: 100       # all MSG1 precomputed -> common release instant t0
+  vehicle_timeout_s: 30 # per-vehicle cap in the burst (counted as failure "Timeout")
+  rsu_a_restart_ms: 3000  # rsus loop restarts killed RSU-A after this (keeps it off the CPU)
+
+store_scale:            # E4b; iterations/runs/warm-up come from `bench`
+  sizes: [1000, 10000, 100000, 1000000]
+  backends: [dict, sqlite]
+
+throughput:             # E4c
+  workers: auto         # auto = 1, 2, 4, ... <= cores, plus cores; or a list
+  runs: 5
+  warmup_s: 5           # handshakes finishing in the warm-up are not counted
+  duration_s: 30        # fixed measured run length
+  concurrency_per_worker: 8   # concurrent clients = workers x this
+  load_processes: auto  # auto = cores
+
+energy:                 # E5 (bench/energy.py on the Pi, analysis/energy.py on the Mac)
+  idle_seconds: 60      # >= 60
+  phase_seconds: 20     # >= 20
+  gap_seconds: 5        # untimed rest between phases
+  trim_seconds: 1       # cut at each phase edge in the analysis
+  meter_model: "TBD"    # e.g. FNIRSI FNB58 (recorded in meta.json / markers.json)
+  meter_firmware: "TBD"
+  meter_csv:            # column mapping of the meter's CSV (fill in from its header line)
+    timestamp: null         # column name
+    timestamp_format: iso   # unix_s | unix_ms | iso | strptime format e.g. "%Y-%m-%d %H:%M:%S.%f"
+    timezone: UTC           # zone of naive timestamps: UTC or "+01:00"
+    clock_offset_s: 0       # logger clock correction (s), recorded
+    power: null             # power column (W) -- or voltage + current:
+    voltage: null
+    current: null
+    voltage_scale: 1.0
+    current_scale: 1.0      # e.g. 0.001 if the current column is in mA
+    power_scale: 1.0
+    delimiter: ","
+    skip_rows: 0

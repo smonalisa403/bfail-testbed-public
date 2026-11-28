@@ -1,0 +1,13 @@
+# Exact versions on the Raspberry Pi 4B (OBU / vehicle host, Raspberry Pi OS 12 bookworm aarch64,
+# Python 3.11.2) for the reported runs, copied from meta.json host.libraries. The Pi runs the
+# vehicle side only; analysis (numpy/pandas/matplotlib) runs on the RSU host.
+# System packages needed first: sudo apt install -y python3-venv python3-dev libgmp-dev
+pycryptodome==4.5.0
+gmpy2==2.1.2
+PyYAML==6.0
+cryptography==38.0.4          # cross-check only
+# E1 comparison row Tbp only (optional: without it E1 skips Tbp and records that in meta.json).
+# Same version as the RSU host; prebuilt wheel cp311 manylinux_2_17_aarch64 exists on PyPI.
+# Not present for the reported runs above.
+py_arkworks_bls12381==0.5.0
+pytest==9.2.0
