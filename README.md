@@ -3,8 +3,7 @@
 Testbed implementation and measurement harness for the B-FAIL failover authentication scheme. It
 produces the measurements of the paper's testbed section.
 
-<!-- TODO(author): add the paper citation (title, authors, journal, DOI) before publishing. -->
-**Paper:** TODO(author) — citation and DOI.
+**Paper:** S. K. Dwivedi, M. Abdussami, N. R. Pradhan, R. Amin, A. K. Das, A. K. Pandey, and M. Sarkar, "PAPER TITLE," submitted to *IEEE Transactions on Mobile Computing*, 2026.
 
 A Raspberry Pi acts as the vehicle On-Board Unit (OBU), a laptop runs the primary and backup Roadside
 Units (RSU-A, RSU-B) as separate processes, and the two talk over Wi-Fi.
@@ -17,8 +16,9 @@ networking is in `src/net/`, benchmarks in `bench/`, and every reported number i
 
 This repository is a single-commit snapshot of the authors' development repository at commit
 `a7a005e2d5a7c305e2998e910eaa9d020b1cb3a0` (2026-11-26). The commit hashes below, and those recorded
-in every `meta.json` of the raw data, refer to that development repository. For publication, internal working notes were left out and
-comments and documentation were reworded; no program logic was changed.
+in every `meta.json` of the raw data, refer to that development repository. For publication,
+internal working notes were left out and comments and documentation were reworded; no program logic
+was changed.
 
 Relative to the commit of the reported runs (`309828fd…`, below), the measurement code in this
 snapshot (`src/`, `bench/`, `config/`) differs only in:
@@ -51,15 +51,16 @@ paper does not use them.
 
 Commit 309828f itself only adds decision D18 to `DECISIONS.md`. aa3a36a adds D19 and, in
 `analysis/tables.py`, changes how T1's "Link" field is chosen (the rest of that diff is line
-reformatting); measurement code is identical. Later commits change analysis
-robustness only (join checks, deterministic PDFs); regenerating every table from the same raw runs gives
-byte-identical numbers. The provenance header of the original tables reads `aa3a36a (+ uncommitted
+reformatting); measurement code is identical. Later commits change analysis robustness only (join
+checks, deterministic PDFs); regenerating every table from the same raw runs gives byte-identical
+numbers. The provenance header of the original tables reads `aa3a36a (+ uncommitted
 changes)` because the working tree then held untracked files; regenerating them from a clean checkout
 gives the same numbers.
 
 The raw data of the reported runs is distributed separately as an anonymised archive
-(`bfail-testbed-raw-data.zip`, with its own README and SHA256SUMS; TODO(author): link / DOI). In it the
-hosts are named `obu-pi` (Raspberry Pi OBU) and `rsu-host` (RSU laptop). Extract it and copy its `results/raw` into the repository to regenerate every table.
+(`bfail-testbed-raw-data.zip`, with its own README and SHA256SUMS). In it the hosts are named
+`obu-pi` (Raspberry Pi OBU) and `rsu-host` (RSU laptop). Extract it and copy its `results/raw` into
+the repository to regenerate every table.
 
 Each generated `.tex` file begins with a provenance comment listing the git HEAD and the exact input run
 folders, each with its own commit.
@@ -182,7 +183,7 @@ MIT, see `LICENSE`.
 
 ## Repository layout
 
-```
+```text
 src/bfail/   protocol (pure functions), encodings, EC/hash primitives, store
 src/net/     asyncio RSU server, vehicle client, heartbeat, failover, credential transfer
 bench/       E1–E6 harness, rsu_agent, split_join, sysinfo / clock check
