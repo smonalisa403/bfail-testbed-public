@@ -3,7 +3,7 @@
 Testbed implementation and measurement harness for the B-FAIL failover authentication scheme. It
 produces the measurements of the paper's testbed section.
 
-**Paper:** S. K. Dwivedi, M. Abdussami, N. R. Pradhan, R. Amin, A. K. Das, A. K. Pandey, and M. Sarkar, "PAPER TITLE," submitted to *IEEE Transactions on Mobile Computing*, 2026.
+**Paper:** S. K. Dwivedi, M. Abdussami, N. R. Pradhan, R. Amin, A. K. Das, A. K. Pandey, and M. Sarkar, "*B-FAIL*: Blockchain-Assisted Secure and Efficient Failover Authentication Scheme for VANETs with Hyperledger Implementation," submitted to *IEEE Transactions on Mobile Computing*, 2026.
 
 A Raspberry Pi acts as the vehicle On-Board Unit (OBU), a laptop runs the primary and backup Roadside
 Units (RSU-A, RSU-B) as separate processes, and the two talk over Wi-Fi.
